@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>LTT Snake Arena</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090914;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ padding:20px 12px;
+}
+h1{color:#a78bfa;margin-bottom:5px}
+p{color:#b9b5cc}
+.game{
+ max-width:440px;margin:20px auto;
+ background:#171629;border:1px solid #51427a;
+ border-radius:18px;padding:16px;
+}
+.stats{display:flex;justify-content:space-around;margin:15px 0}
+.stat{background:#25213d;padding:12px;border-radius:10px;min-width:110px}
+canvas{
+ display:block;width:100%;max-width:360px;
+ height:auto;margin:auto;background:#080d19;
+ border:2px solid #8055dd;border-radius:10px;
+ touch-action:none;
+}
+button{
+ background:linear-gradient(100deg,#8b5cf6,#4668e8);
+ color:white;border:0;border-radius:10px;
+ padding:13px 19px;font-size:15px;
+ font-weight:bold;margin:5px;cursor:pointer;
+}
+.controls{
+ display:grid;grid-template-columns:repeat(3,65px);
+ justify-content:center;gap:8px;margin:20px auto;
+}
+.controls button{margin:0;padding:14px 5px;font-size:20px}
+.empty{visibility:hidden}
+#message{min-height:25px;color:#c4b5fd}
+a{color:#a78bfa}
+</style>
+</head>
+<body>
+
+<h1>🐍 LTT SNAKE ARENA</h1>
+<p>Eat. Grow. Beat your high score.</p>
+
+<div class="game">
+ <div class="stats">
+  <div class="stat">SCORE<br><b id="score">0</b></div>
+  <div class="stat">BEST<br><b id="best">0</b></div>
+ </div>
+
+ <canvas id="board" width="360" height="360"></canvas>
+
+ <p id="message">Press START to play!</p>
+ <button id="start" onclick="startGame()">START GAME</button>
+ <button onclick="pauseGame()">PAUSE</button>
+
+ <div class="controls">
+  <button class="empty"> </button>
+  <button onclick="changeDirection('up')">⬆️</button>
+  <button class="empty"> </button>
+  <button onclick="changeDirection('left')">⬅️</button>
+  <button onclick="changeDirection('down')">⬇️</button>
+  <button onclick="changeDirection('right')">➡️</button>
+ </div>
+
+ <p>Use arrow buttons or keyboard arrows.</p>
+ <button onclick="location.href='index.html'">← Back to LTT</button>
+</div>
+
+<script>
+const canvas=document.getElementById('board');
+const ctx=canvas.getContext('2d');
+const size=20;
+const cells=18;
+
+let snake,food,direction,nextDirection;
+let score=0,best=0;
+let running=false,over=false;
+let timer=null,speed=150;
+
+try{
+ best=Number(localStorage.getItem('lttSnakeBest'))||0;
+}catch(e){}
+document.getElementById('best').textContent=best;
+
+function randomFood(){
+ let f;
+ do{
+  f={
+   x:Math.floor(Math.random()*cells),
+   y:Math.floor(Math.random()*cells)
+  };
+ }while(snake.some(s=>s.x===f.x&&s.y===f.y));
+ return f;
+}
+
+function draw(){
+ ctx.fillStyle='#080d19';
+ ctx.fillRect(0,0,360,360);
+
+ ctx.strokeStyle='#17243b';
+ ctx.lineWidth=0.5;
+ for(let i=0;i<=cells;i++){
+  ctx.beginPath();
+  ctx.moveTo(i*size,0);
+  ctx.lineTo(i*size,360);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0,i*size);
+  ctx.lineTo(360,i*size);
+  ctx.stroke();
+ }
+
+ ctx.fillStyle='#ff527f';
+ ctx.shadowColor='#ff527f';
+ ctx.shadowBlur=14;
+ ctx.beginPath();
+ ctx.arc(food.x*size+10,food.y*size+10,7,0,Math.PI*2);
+ ctx.fill();
+ ctx.shadowBlur=0;
+
+ snake.forEach((part,i)=>{
+  ctx.fillStyle=i===0?'#a78bfa':'#35d6c1';
+  ctx.shadowColor=i===0?'#a78bfa':'#35d6c1';
+  ctx.shadowBlur=10;
+  ctx.fillRect(part.x*size+2,part.y*size+2,16,16);
+ });
+ ctx.shadowBlur=0;
+}
+
+function changeDirection(d){
+ const opposite={
+  up:'down',down:'up',
+  left:'right',right:'left'
+ };
+ if(d!==opposite[direction]){
+  nextDirection=d;
+ }
+}
+
+document.addEventListener('keydown',e=>{
+ const keys={
+  ArrowUp:'up',ArrowDown:'down',
+  ArrowLeft:'left',ArrowRight:'right',
+  w:'up',s:'down',a:'left',d:'right'
+ };
+ if(keys[e.key]){
+  e.preventDefault();
+  changeDirection(keys[e.key]);
+ }
+});
+
+function startGame(){
+ clearInterval(timer);
+ snake=[
+  {x:9,y:9},{x:8,y:9},{x:7,y:9}
+ ];
+ direction='right';
+ nextDirection='right';
+ score=0;
+ speed=150;
+ running=true;
+ over=false;
+ food=randomFood();
+ document.getElementById('score').textContent=score;
+ document.getElementById('message').textContent='Good luck! 🐍';
+ document.getElementById('start').textContent='RESTART';
+ draw();
+ timer=setInterval(tick,speed);
+}
+
+function pauseGame(){
+ if(running){
+  running=false;
+  clearInterval(timer);
+  document.getElementById('message').textContent='Game paused.';
+ }else if(!over&&snake){
+  running=true;
+  timer=setInterval(tick,speed);
+  document.getElementById('message').textContent='Keep playing!';
+ }
+}
+
+function endGame(){
+ running=false;
+ over=true;
+ clearInterval(timer);
+ document.getElementById('message').textContent='GAME OVER! Final score: '+score;
+}
+
+function tick(){
+ direction=nextDirection;
+ const head={...snake[0]};
+
+ if(direction==='up')head.y--;
+ if(direction==='down')head.y++;
+ if(direction==='left')head.x--;
+ if(direction==='right')head.x++;
+
+ const eating=head.x===food.x&&head.y===food.y;
+ const body=eating?snake:snake.slice(0,-1);
+
+ if(head.x<0||head.x>=cells||
+    head.y<0||head.y>=cells||
+    body.some(p=>p.x===head.x&&p.y===head.y)){
+  endGame();
+  return;
+ }
+
+ snake.unshift(head);
+
+ if(eating){
+  score+=10;
+  document.getElementById('score').textContent=score;
+  if(score>best){
+   best=score;
+   document.getElementById('best').textContent=best;
+   try{localStorage.setItem('lttSnakeBest',best)}catch(e){}
+  }
+  food=randomFood();
+
+  if(score%50===0){
+   clearInterval(timer);
+   speed=Math.max(65,speed-10);
+   timer=setInterval(tick,speed);
+  }
+ }else{
+  snake.pop();
+ }
+ draw();
+}
+
+draw();
+</script>
+</body>
+</html>
