@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090914">
+<title>LTT Gaming | Let's Try It Together</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090914;color:white;
+ font-family:Arial,sans-serif;text-align:center
+}
+header{
+ background:#111020;padding:18px;
+ border-bottom:1px solid #393052;
+ position:sticky;top:0;z-index:5
+}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:24px;font-weight:bold}
+.logo span,h1 span{color:#a78bfa}
+button{
+ border:0;border-radius:12px;padding:13px 19px;
+ margin:5px;background:linear-gradient(110deg,#8b5cf6,#4668e8);
+ color:white;font-weight:bold;font-size:15px;cursor:pointer
+}
+button:disabled{opacity:.4}
+.secondary{background:#292440}
+main{padding:22px 14px;max-width:850px;margin:auto}
+.hero{padding:45px 5px}
+.hero h1{font-size:38px}
+.hero p{color:#b9b5cc;line-height:1.7}
+.panel{
+ background:#171629;border:1px solid #51427a;
+ border-radius:20px;padding:20px;margin:18px auto;
+ max-width:520px
+}
+.cards{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;margin-top:25px
+}
+.card{
+ background:#171629;border:1px solid #393052;
+ border-radius:17px;padding:20px 10px
+}
+.emoji{font-size:48px;margin:10px}
+.card p{color:#b9b5cc}
+.game{display:none}
+.game.active{display:block}
+.scoreboard{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.score{
+ background:#292440;border-radius:12px;padding:14px;
+ min-width:100px
+}
+#snakeCanvas{
+ width:100%;max-width:420px;
+ background:#080e1c;border:3px solid #8b5cf6;
+ border-radius:12px;display:block;margin:15px auto
+}
+.controls{max-width:230px;margin:15px auto}
+.controls button{width:65px;height:55px;font-size:22px}
+.board{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:9px;max-width:360px;margin:20px auto
+}
+.cell{
+ aspect-ratio:1;background:#211e35;border:2px solid #393052;
+ border-radius:15px;font-size:48px;font-weight:bold;
+ color:#a78bfa;display:flex;align-items:center;
+ justify-content:center
+}
+.cell.o{color:#2dd4bf}
+#reactionTarget{
+ background:#292440;border:2px solid #51427a;
+ border-radius:15px;padding:55px 10px;
+ margin:20px 0;font-size:23px;font-weight:bold;
+ cursor:pointer;user-select:none
+}
+footer{padding:25px;color:#888}
+@media(max-width:480px){
+ .cards{grid-template-columns:1fr 1fr}
+ .hero h1{font-size:31px}
+ .panel{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<nav>
+ <div class="logo">LTT <span>GAMING</span></div>
+ <button onclick="showHome()">HOME</button>
+</nav>
+</header>
+
+<main>
+
+<section id="home">
+ <div class="hero">
+  <p>🌍 YOUR WORLD. YOUR GAMES.</p>
+  <h1>LET'S TRY IT <span>TOGETHER</span></h1>
+  <p>Discover games, challenge yourself and have fun.
+  Your gaming world starts here!</p>
+  <button onclick="document.getElementById('games').scrollIntoView()">🎮 PLAY GAMES</button>
+ </div>
+
+ <h2 id="games">🎮 Discover Games</h2>
+ <p style="color:#b9b5cc">Choose a game and start playing!</p>
+
+ <div class="cards">
+  <div class="card">
+   <div class="emoji">🐍</div>
+   <h3>Snake Game</h3>
+   <p>Collect food and grow your snake.</p>
+   <button onclick="openGame('snake')">PLAY NOW</button>
+  </div>
+
+  <div class="card">
+   <div class="emoji">❌</div>
+   <h3>Tic-Tac-Toe</h3>
+   <p>Challenge a friend or the computer.</p>
+   <button onclick="openGame('tic')">PLAY NOW</button>
+  </div>
+
+  <div class="card">
+   <div class="emoji">⚡</div>
+   <h3>Reaction Challenge</h3>
+   <p>Test how quickly you react.</p>
+   <button onclick="openGame('reaction')">PLAY NOW</button>
+  </div>
+
+  <div class="card">
+   <div class="emoji">🏆</div>
+   <h3>Coming Soon</h3>
+   <p>More exciting games are coming!</p>
+   <button class="secondary" disabled>COMING SOON</button>
+  </div>
+ </div>
+</section>
+
+<!-- SNAKE GAME -->
+<section id="snake" class="game">
+ <div class="panel">
+  <h2>🐍 Snake Game</h2>
+  <div class="scoreboard">
+   <div class="score">SCORE<br><b id="snakeScore">0</b></div>
+   <div class="score">BEST<br><b id="snakeBest">0</b></div>
+  </div>
+  <canvas id="snakeCanvas" width="400" height="400"></canvas>
+  <h3 id="snakeMessage">Press START to play!</h3>
+  <button onclick="startSnake()">▶ START / RESTART</button>
+  <button class="secondary" onclick="pauseSnake()">Ⅱ PAUSE</button>
+
+  <div class="controls">
+   <div><button onclick="changeDirection('up')">⬆️</button></div>
+   <div>
+    <button onclick="changeDirection('left')">⬅️</button>
+    <button onclick="changeDirection('down')">⬇️</button>
+    <button onclick="changeDirection('right')">➡️</button>
+   </div>
+  </div>
+  <p style="color:#b9b5cc">Use the arrow buttons or keyboard arrows.</p>
+  <button class="secondary" onclick="showHome()">BACK TO GAMES</button>
+ </div>
+</section>
+
+<!-- TIC TAC TOE -->
+<section id="tic" class="game">
+ <div class="panel">
+  <h2>❌ Tic-Tac-Toe</h2>
+
+  <button id="computerMode" onclick="setMode('computer')">🤖 Vs Computer</button>
+  <button id="twoMode" class="secondary" onclick="setMode('two')">👥 Two Players</button>
+
+  <div class="scoreboard">
+   <div class="score">X WINS<br><b id="xWins">0</b></div>
+   <div class="score">DRAWS<br><b id="draws">0</b></div>
+   <div class="score">O WINS<br><b id="oWins">0</b></div>
+  </div>
+
+  <h3 id="ticMessage">X's turn</h3>
+  <div class="board" id="ticBoard"></div>
+  <button onclick="newTic()">🔄 NEW GAME</button>
+  <button class="secondary" onclick="showHome()">BACK TO GAMES</button>
+ </div>
+</section>
+
+<!-- REACTION GAME -->
+<section id="reaction" class="game">
+ <div class="panel">
+  <h2>⚡ Reaction Challenge</h2>
+  <p>Wait until the box turns green. Then tap it as quickly as possible!</p>
+
+  <div class="scoreboard">
+   <div class="score">LAST TIME<br><b id="lastTime">--</b></div>
+   <div class="score">BEST TIME<br><b id="bestTime">--</b></div>
+  </div>
+
+  <div id="reactionTarget" onclick="reactionClick()">
+   PRESS START TO BEGIN
+  </div>
+
+  <button onclick="startReaction()">▶ START</button>
+  <button class="secondary" onclick="showHome()">BACK TO GAMES</button>
+  <p id="reactionMessage">Ready for the challenge?</p>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ LTT GAMING © 2026 | YOUR WORLD. YOUR GAMES. 🎮
+</footer>
+
+<script>
+function showHome(){
+ stopSnake();
+ clearTimeout(reactionTimer);
+ reactionState='idle';
+ document.querySelectorAll('.game').forEach(g=>g.classList.remove('active'));
+ document.getElementById('home').style.display='block';
+ window.scrollTo(0,0);
+}
+function openGame(id){
+ document.getElementById('home').style.display='none';
+ document.querySelectorAll('.game').forEach(g=>g.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo(0,0);
+ if(id==='snake') drawSnake();
+ if(id==='tic') drawTic();
+}
+
+// SNAKE
+const canvas=document.getElementById('snakeCanvas');
+const ctx=canvas.getContext('2d');
+const size=20;
+let snake,food,dir,nextDir,score,snakeTimer=null,snakeRunning=false;
+
+let best=Number(localStorage.getItem('lttSnakeBest')||0);
+document.getElementById('snakeBest').textContent=best;
+
+function startSnake(){
+ stopSnake();
+ snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+ dir='right';nextDir='right';score=0;
+ snakeRunning=true;
+ document.getElementById('snakeScore').textContent=0;
+ document.getElementById('snakeMessage').textContent='Game in progress!';
+ placeFood();
+ drawSnake();
+ snakeTimer=setInterval(moveSnake,130);
+}
+function stopSnake(){
+ clearInterval(snakeTimer);
+ snakeTimer=null;
+ snakeRunning=false;
+}
+function pauseSnake(){
+ if(!snakeRunning)return;
+ stopSnake();
+ document.getElementById('snakeMessage').textContent='Game paused';
+}
+function placeFood(){
+ food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
+ if(snake.some(s=>s.x===food.x&&s.y===food.y))placeFood();
+}
+function changeDirection(d){
+ if(!snakeRunning)return;
+ const opposite={up:'down',down:'up',left:'right',right:'left'};
+ if(d!==opposite[dir])nextDir=d;
+}
+function moveSnake(){
+ dir=nextDir;
+ let head={...snake[0]};
+ if(dir==='up')head.y--;
+ if(dir==='down')head.y++;
+ if(dir==='left')head.x--;
+ if(dir==='right')head.x++;
+
+ let eating=head.x===food.x&&head.y===food.y;
+ let body=eating?snake:snake.slice(0,-1);
+
+ if(head.x<0||head.x>=20||head.y<0||head.y>=20||
+ body.some(s=>s.x===head.x&&s.y===head.y)){
+  stopSnake();
+  document.getElementById('snakeMessage').textContent='GAME OVER! Score: '+score;
+  return;
+ }
+ snake.unshift(head);
+ if(eating){
+  score+=10;
+  document.getElementById('snakeScore').textContent=score;
+  if(score>best){
+   best=score;
+   localStorage.setItem('lttSnakeBest',best);
+   document.getElementById('snakeBest').textContent=best;
+  }
+  placeFood();
+ }else snake.pop();
+ drawSnake();
+}
+function drawSnake(){
+ ctx.fillStyle='#080e1c';
+ ctx.fillRect(0,0,400,400);
+ ctx.strokeStyle='#182337';
+ for(let i=0;i<=400;i+=20){
+  ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,400);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(400,i);ctx.stroke();
+ }
+ if(food){
+  ctx.fillStyle='#ff4d85';
+  ctx.beginPath();ctx.arc(food.x*20+10,food.y*20+10,8,0,Math.PI*2);ctx.fill();
+ }
+ if(snake)snake.forEach((s,i)=>{
+  ctx.fillStyle=i===0?'#a78bfa':'#2dd4bf';
+  ctx.fillRect(s.x*20+2,s.y*20+2,16,16);
+ });
+}
+document.addEventListener('keydown',e=>{
+ const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+ if(keys[e.key]){e.preventDefault();changeDirection(keys[e.key]);}
+});
+
+// TIC TAC TOE
+let cells=Array(9).fill('');
+let current='X',mode='computer',finished=false;
+let winsX=0,winsO=0,drawCount=0;
+
+function setMode(m){
+ mode=m;
+ document.getElementById('computerMode').className=m==='computer'?'':'secondary';
+ document.getElementById('twoMode').className=m==='two'?'':'secondary';
+ newTic();
+}
+function drawTic(){
+ const board=document.getElementById('ticBoard');
+ board.innerHTML='';
+ cells.forEach((v,i)=>{
+  let b=document.createElement('button');
+  b.className='cell '+(v==='O'?'o':'');
+  b.textContent=v;
+  b.disabled=!!v||finished;
+  b.onclick=()=>ticMove(i);
+  board.appendChild(b);
+ });
+ document.getElementById('xWins').textContent=winsX;
+ document.getElementById('oWins').textContent=winsO;
+ document.getElementById('draws').textContent=drawCount;
+}
+function newTic(){
+ cells=Array(9).fill('');
+ current='X';finished=false;
+ document.getElementById('ticMessage').textContent="X's turn";
+ drawTic();
+}
+function ticMove(i){
+ if(finished||cells[i])return;
+ cells[i]=current;
+ checkTic();
+ if(!finished&&mode==='computer'&&current==='O'){
+  current='X';
+  drawTic();
+  return;
+ }
+ if(!finished){
+  current=current==='X'?'O':'X';
+  drawTic();
+  document.getElementById('ticMessage').textContent=current+"'s turn";
+ }
+}
+function checkTic(){
+ const lines=[[0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]];
+ let winner=lines.find(l=>cells[l[0]]&&
+ cells[l[0]]===cells[l[1]]&&cells[l[1]]===cells[l[2]]);
+ if(winner){
+  finished=true;
+  if(cells[winner[0]]==='X')winsX++;else winsO++;
+  document.getElementById('ticMessage').textContent=cells[winner[0]]+' WINS! 🏆';
+ }else if(cells.every(Boolean)){
+  finished=true;drawCount++;
+  document.getElementById('ticMessage').textContent="It's a draw! 🤝";
+ }
+ drawTic();
+ if(!finished&&mode==='computer'&&current==='X'){
+  setTimeout(computerMove,350);
+ }
+}
+function computerMove(){
+ if(finished)return;
+ let available=cells.map((v,i)=>v?null:i).filter(v=>v!==null);
+ if(!available.length)return;
+ // Take a winning move, block the player, or choose a free square.
+ function findMove(mark){
+  for(let i of available){
+   cells[i]=mark;
+   let win=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+   .some(l=>cells[l[0]]===mark&&cells[l[1]]===mark&&cells[l[2]]===mark);
+   cells[i]='';
+   if(win)return i;
+  }
+  return null;
+ }
+ let choice=findMove('O');
+ if(choice===null)choice=findMove('X');
+ if(choice===null&&cells[4]==='')choice=4;
+ if(choice===null)choice=available[Math.floor(Math.random()*available.length)];
+ cells[choice]='O';
+ checkTic();
+ if(!finished){
+  current='X';
+  document.getElementById('ticMessage').textContent="X's turn";
+  drawTic();
+ }
+}
+drawTic();
+
+// REACTION CHALLENGE
+let reactionState='idle',reactionTimer=null,startTime=0;
+let reactionBest=null;
+function startReaction(){
+ clearTimeout(reactionTimer);
+ reactionState='waiting';
+ document.getElementById('reactionTarget').style.background='#b45309';
+ document.getElementById('reactionTarget').textContent='WAIT FOR GREEN...';
+ document.getElementById('reactionMessage').textContent='Get ready!';
+ reactionTimer=setTimeout(()=>{
+  if(reactionState!=='waiting')return;
+  reactionState='go';
+  startTime=performance.now();
+  document.getElementById('reactionTarget').style.background='#15803d';
+  document.getElementById('reactionTarget').textContent='TAP NOW!';
+ },1500+Math.random()*3500);
+}
+function reactionClick(){
+ if(reactionState==='waiting'){
+  clearTimeout(reactionTimer);
+  reactionState='idle';
+  document.getElementById('reactionTarget').style.background='#292440';
+  document.getElementById('reactionTarget').textContent='TOO EARLY!';
+  document.getElementById('reactionMessage').textContent='Wait for green next time!';
+ }else if(reactionState==='go'){
+  let result=Math.round(performance.now()-startTime);
+  reactionState='idle';
+  document.getElementById('reactionTarget').style.background='#292440';
+  document.getElementById('reactionTarget').textContent=result+' ms';
+  document.getElementById('reactionMessage').textContent='Great reaction! ⚡';
+  document.getElementById('lastTime').textContent=result+' ms';
+  if(reactionBest===null||result<reactionBest){
+   reactionBest=result;
+   document.getElementById('bestTime').textContent=result+' ms';
+  }
+ }else{
+  document.getElementById('reactionMessage').textContent='Press START to try again!';
+ }
+}
+</script>
+
+</body>
+</html>
